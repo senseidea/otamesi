@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>保健体育アプリポータル</title>
+  <title>保健体育ツール | PE TOOLBOX</title>
   
   <!-- Tailwind CSS の読み込み -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -97,17 +97,15 @@
       
       <!-- ロゴ＆サービス名 -->
       <a href="#" id="logo-reset" class="flex items-center gap-2.5 shrink-0 focus:outline-none group">
-        <div class="w-9 h-9 rounded-xl bg-brand-navy flex items-center justify-center shadow-sm group-hover:bg-brand-blue transition-colors">
-          <!-- シンプルなスポーツ・モーションアイコン (SVG) -->
-          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"></circle>
-            <path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18"></path>
-            <path d="M3 12h18"></path>
-          </svg>
-        </div>
+        <img 
+          src="Transparent%20emblem.png" 
+          alt="SENSEIDEA エンブレム" 
+          class="w-11 h-11 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+          onerror="this.onerror=null; this.src='https://placehold.co/88x88/102F5E/FFFFFF?text=SI';"
+        >
         <div class="flex flex-col leading-tight">
-          <span class="text-base sm:text-lg font-bold tracking-tight text-brand-navy">保健体育アプリ</span>
-          <span class="text-[10px] font-medium tracking-widest text-brand-navy/50 uppercase">PE Portal</span>
+          <span class="text-base sm:text-lg font-bold tracking-tight text-brand-navy">保健体育ツール</span>
+          <span class="text-[10px] font-medium tracking-widest text-brand-navy/50 uppercase">PE TOOLBOX</span>
         </div>
       </a>
 
@@ -160,11 +158,11 @@
 
     <!-- ===================================================================
          3. アプリ一覧グリッド
-         - 11インチiPad 縦向き（768px〜834px）: 2〜3列
-         - 11インチiPad 横向き（1024px〜1194px）: 3〜4列
-         - スマホ（〜640px）: 1〜2列
+         - 11インチiPad 縦向き（640px〜1023px）: 3列
+         - 11インチiPad 横向き（1024px〜）: 4列
+         - スマホ（〜639px）: 1列
     ==================================================================== -->
-    <section id="app-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+    <section id="app-grid" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
       <!-- JavaScriptでカードを自動生成します -->
     </section>
 
@@ -224,18 +222,8 @@
      */
     const APPS_DATA = [
       {
-        id: 'delay-camera',
-        name: 'ディレイカメラ',
-        category: 'video',
-        description: '数秒遅れで自分のフォームを確認',
-        url: 'https://example.com/delay-camera', // ← 実際のURLに差し替え
-        imageUrl: '', // ← 画像を使う場合は "./images/delay-camera.png" のように指定
-        iconType: 'camera',
-        openInNewTab: true
-      },
-      {
         id: 'side-by-side',
-        name: '比較プレイヤー',
+        name: '動作比較',
         category: 'video',
         description: '2つの動画を並べて動きを比較',
         url: 'https://senseidea.github.io/motion-comparison/',
@@ -244,28 +232,18 @@
         openInNewTab: true
       },
       {
-        id: 'interval-timer',
-        name: 'サーキットタイマー',
-        category: 'record',
-        description: '運動と休憩を音でナビゲート',
-        url: 'https://example.com/interval-timer',
-        imageUrl: '',
-        iconType: 'timer',
-        openInNewTab: true
-      },
-      {
-        id: 'pace-counter',
-        name: 'ペース走メーター',
-        category: 'record',
-        description: 'ラップタイムと目標ペースを管理',
-        url: 'https://example.com/pace-meter',
-        imageUrl: '',
-        iconType: 'runner',
+        id: 'delay-camera',
+        name: '遅延カメラ',
+        category: 'video',
+        description: '数秒遅れで自分のフォームを確認',
+        url: 'https://example.com/delay-camera', // ← 実際のURLに差し替え
+        imageUrl: '', // ← 画像を使う場合は "./images/delay-camera.png" のように指定
+        iconType: 'camera',
         openInNewTab: true
       },
       {
         id: 'scoreboard',
-        name: 'シンプルスコアボード',
+        name: '得点ボード',
         category: 'game',
         description: '球技の得点とタイマーを大型表示',
         url: 'https://example.com/scoreboard',
@@ -275,32 +253,82 @@
       },
       {
         id: 'league-table',
-        name: 'リーグ戦・対戦表',
+        name: 'リーグ・トーナメント表',
         category: 'game',
-        description: '班ごとの総当たり戦を自動集計',
+        description: '班ごとの総当たり戦・勝ち抜き戦を管理',
         url: 'https://example.com/league-table',
         imageUrl: '',
         iconType: 'trophy',
         openInNewTab: true
       },
       {
-        id: 'tactics-board',
-        name: '作戦ボード',
+        id: 'distance-log-1000-1500',
+        name: '長距離走ログ（1000・1500m）',
+        category: 'record',
+        description: '1000m・1500mのタイムとラップを記録',
+        url: 'https://example.com/distance-log-1000-1500',
+        imageUrl: '',
+        iconType: 'runner',
+        openInNewTab: true
+      },
+      {
+        id: 'distance-log-10min',
+        name: '長距離走ログ（10分間走）',
+        category: 'record',
+        description: '10分間走の走行距離とペースを記録',
+        url: 'https://example.com/distance-log-10min',
+        imageUrl: '',
+        iconType: 'runner',
+        openInNewTab: true
+      },
+      {
+        id: 'distance-log-pace',
+        name: '長距離走ログ（ペース走）',
+        category: 'record',
+        description: 'ペース走のラップタイムと目標を管理',
+        url: 'https://example.com/distance-log-pace',
+        imageUrl: '',
+        iconType: 'runner',
+        openInNewTab: true
+      },
+      {
+        id: 'soccer-board',
+        name: 'サッカーボード',
         category: 'tactics',
-        description: 'コート図にペンで動きを描き込む',
-        url: 'https://example.com/tactics-board',
+        description: 'サッカーのフォーメーションや作戦を共有',
+        url: 'https://example.com/soccer-board',
         imageUrl: '',
         iconType: 'board',
         openInNewTab: true
       },
       {
-        id: 'team-maker',
-        name: 'チーム分けツール',
-        category: 'game',
-        description: '公平で素早いグループ編成',
-        url: 'https://example.com/team-maker',
+        id: 'handball-board',
+        name: 'ハンドボールボード',
+        category: 'tactics',
+        description: 'ハンドボールの動きや戦術を確認',
+        url: 'https://example.com/handball-board',
         imageUrl: '',
-        iconType: 'teams',
+        iconType: 'board',
+        openInNewTab: true
+      },
+      {
+        id: 'basketball-board',
+        name: 'バスケットボールボード',
+        category: 'tactics',
+        description: 'バスケットボールの作戦や連携を共有',
+        url: 'https://example.com/basketball-board',
+        imageUrl: '',
+        iconType: 'board',
+        openInNewTab: true
+      },
+      {
+        id: 'volleyball-board',
+        name: 'バレーボールボード',
+        category: 'tactics',
+        description: 'バレーボールのローテーションや作戦を確認',
+        url: 'https://example.com/volleyball-board',
+        imageUrl: '',
+        iconType: 'board',
         openInNewTab: true
       }
     ];
@@ -480,17 +508,17 @@
           });
         }
 
-        // イラスト領域（imageUrlがあれば画像、なければ統一感のあるSVG）
+        // イラスト領域（imageUrlがあれば正方形にフィットさせて表示、なければ統一感のあるSVG）
         const illustrationHtml = app.imageUrl
-          ? `<img src="${app.imageUrl}" alt="${app.name}" class="w-full h-full object-contain p-3 transition-transform duration-200 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          ? `<img src="${app.imageUrl}" alt="${app.name}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
              <div class="hidden w-full h-full items-center justify-center">${getPlaceholderIllustration(app.iconType)}</div>`
           : `<div class="w-full h-full flex items-center justify-center transition-transform duration-200 group-hover:scale-105">${getPlaceholderIllustration(app.iconType)}</div>`;
 
         card.innerHTML = `
-          <!-- イラスト表示エリア (比率 16:10 で統一) -->
-          <div class="relative w-full aspect-[16/10] bg-brand-light/70 flex items-center justify-center overflow-hidden border-b border-brand-navy/5">
+          <!-- イラスト表示エリア (正方形 1:1 で統一) -->
+          <div class="relative w-full aspect-square bg-brand-light/70 flex items-center justify-center overflow-hidden border-b border-brand-navy/5">
             ${illustrationHtml}
-            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 text-[11px] font-semibold text-brand-navy/80 shadow-sm">
+            <span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[11px] font-semibold text-brand-navy shadow-sm">
               ${getCategoryLabel(app.category)}
             </span>
           </div>
