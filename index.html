@@ -2,331 +2,577 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>保健体育ツール | SENSEIDEA PE TOOLBOX</title>
+  
+  <!-- Tailwind CSS の読み込み -->
   <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: 日本語が美しく表示される Noto Sans JP と Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Noto Sans JP', sans-serif;
-      background-color: #f4f7fb;
-      color: #0f2544;
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind カスタムカラー・フォント設定 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              navy: '#102F5E',      // 濃紺：文字や重要な要素
+              blue: '#3999E8',      // 水色：アクセント・選択状態
+              light: '#EAF3FC',     // 淡い水色：選択背景・バッジ
+              bg: '#F7F9FC',        // わずかに青みのある白背景（カードを際立たせる）
+            }
+          },
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 2px 10px rgba(16, 47, 94, 0.04)',
+            'card-hover': '0 14px 28px -6px rgba(57, 153, 232, 0.28)',
+          }
+        }
+      }
     }
-    .app-card {
+  </script>
+
+  <style>
+    /* iPadでのタッチ操作・スクロール体験を向上させる基本設定 */
+    html, body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #F7F9FC;
+      color: #102F5E;
+      -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* カテゴリーの横スクロールバーを非表示にしてスッキリ見せる */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* カードの繊細なホバー＆タップフィードバック */
+    .app-card {
       touch-action: manipulation;
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  box-shadow 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  border-color 0.18s ease;
+    }
+    .app-card:active {
+      transform: scale(0.975);
+    }
+
+    /* ガラスモーフィズム風のコンパクトヘッダー */
+    .glass-header {
+      background-color: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    /* トースト通知のアニメーション */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: slideUp 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ヘッダー -->
-  <header class="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-20 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5 min-w-0">
-        <img
-          src="images/Transparent%20emblem.png"
-          alt="保健体育ツール エンブレム"
-          class="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0"
+  <!-- =====================================================================
+       1. ヘッダー
+       - エンブレムを大きく表示（h-20）
+       - サービス名と控えめな検索バーのみ配置
+  ====================================================================== -->
+  <header class="glass-header sticky top-0 z-30 border-b border-brand-navy/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      
+      <!-- ロゴ＆サービス名 -->
+      <a href="#" id="logo-reset" class="flex items-center gap-3 shrink-0 focus:outline-none group">
+        <img 
+          src="images/Transparent%20emblem.png" 
+          alt="SENSEIDEA エンブレム" 
+          class="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105"
+          onerror="this.onerror=null; this.src='https://placehold.co/128x128/102F5E/FFFFFF?text=SI';"
         >
-        <div class="min-w-0">
-          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-[#0f2544] leading-tight truncate">
-            保健体育ツール
-          </h1>
-          <p class="text-[11px] sm:text-xs font-bold tracking-widest text-slate-400 uppercase leading-tight mt-0.5 truncate">
-            SENSEIDEA PE TOOLBOX
-          </p>
+        <div class="flex flex-col leading-tight">
+          <span class="text-lg sm:text-xl font-bold tracking-tight text-brand-navy">保健体育ツール</span>
+          <span class="text-[10px] sm:text-[11px] font-medium tracking-widest text-brand-navy/50 uppercase">SENSEIDEA PE TOOLBOX</span>
         </div>
+      </a>
+
+      <!-- コンパクトな検索バー（iPadでもタップしやすいサイズ） -->
+      <div class="relative w-full max-w-[200px] sm:max-w-[260px] md:max-w-xs">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <svg class="w-4 h-4 text-brand-navy/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"></path>
+          </svg>
+        </div>
+        <input 
+          type="search" 
+          id="search-input" 
+          placeholder="アプリを検索..." 
+          aria-label="アプリを検索"
+          class="w-full pl-9 pr-8 py-2 text-sm bg-brand-light/70 border border-transparent rounded-full text-brand-navy placeholder-brand-navy/40 focus:bg-white focus:border-brand-blue focus:ring-2 focus:ring-brand-blue/20 focus:outline-none transition-all"
+        >
+        <!-- 検索クリアボタン（文字入力時のみ表示） -->
+        <button 
+          id="search-clear" 
+          type="button" 
+          aria-label="検索をクリア"
+          class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-brand-navy/40 hover:text-brand-navy"
+        >
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+          </svg>
+        </button>
       </div>
 
-      <!-- 検索バー -->
-      <div class="relative w-44 sm:w-64 md:w-72 shrink-0">
-        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
-        </svg>
-        <input
-          id="searchInput"
-          type="text"
-          placeholder="アプリを検索..."
-          class="w-full pl-10 pr-4 py-2 text-sm bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 rounded-full outline-none transition-all placeholder:text-slate-400"
-        >
-      </div>
     </div>
   </header>
 
-  <!-- メインコンテンツ -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
-    <!-- カテゴリーフィルター -->
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-      <div id="categoryTabs" class="flex flex-wrap items-center gap-2"></div>
-      <div id="resultCount" class="text-sm font-medium text-slate-500"></div>
+  <!-- =====================================================================
+       2. カテゴリーメニュー & メインコンテンツエリア
+  ====================================================================== -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-12">
+    
+    <!-- カテゴリー切り替えバー（横スクロール対応） -->
+    <div class="flex items-center justify-between gap-4 mb-5">
+      <nav id="category-nav" aria-label="カテゴリー" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -mx-1 px-1">
+        <!-- JavaScriptでボタンを自動生成します -->
+      </nav>
+      
+      <!-- 表示件数バッジ（控えめに表示） -->
+      <div id="app-count" class="hidden sm:block shrink-0 text-xs font-semibold text-brand-navy/50 tabular-nums">
+        0 件
+      </div>
     </div>
 
-    <!-- アプリカード一覧 -->
-    <div id="appGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+    <!-- ===================================================================
+         3. アプリ一覧グリッド
+         - スマホ（〜639px）: 1列（見やすさ重視）
+         - iPad mini / 11インチiPad 縦向き（640px〜1023px）: 3列
+         - iPad 横向き / PC（1024px〜）: 4列
+    ==================================================================== -->
+    <section id="app-grid" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+      <!-- JavaScriptでカードを自動生成します -->
+    </section>
 
-    <!-- 検索結果なし -->
-    <div id="emptyState" class="hidden text-center py-16">
-      <p class="text-slate-500 font-medium">該当するアプリが見つかりませんでした。</p>
+    <!-- 検索結果が0件のときの表示 -->
+    <div id="empty-state" class="hidden flex-col items-center justify-center py-20 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-brand-light flex items-center justify-center mb-4">
+        <svg class="w-8 h-8 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+      </div>
+      <p class="text-base font-bold text-brand-navy mb-1">該当するアプリが見つかりません</p>
+      <p class="text-sm text-brand-navy/60 mb-5">別のキーワードを試すか、カテゴリーを戻してください。</p>
+      <button 
+        id="reset-filters-btn" 
+        type="button" 
+        class="px-5 py-2.5 rounded-full bg-brand-navy text-white text-sm font-semibold hover:bg-brand-blue transition-colors"
+      >
+        すべてのアプリを表示
+      </button>
     </div>
+
   </main>
 
+  <!-- 起動通知用トースト（alertの代わり） -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-brand-navy text-white px-5 py-3 rounded-full shadow-lg text-sm font-medium flex items-center gap-2 whitespace-nowrap">
+    <svg class="w-4 h-4 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- =====================================================================
+       4. アプリ管理データ ＆ 動作ロジック (JavaScript)
+       ※ アプリの追加・削除・変更は、下記の「CATEGORIES」と「APPS_DATA」のみ編集します。
+  ====================================================================== -->
   <script>
+    /**
+     * カテゴリー一覧
+     * id: 内部識別子
+     * label: 画面に表示する名前
+     */
     const CATEGORIES = [
-      'すべて',
-      '動画・動作分析',
-      '記録・計測',
-      '試合・ゲーム運営',
-      '作戦・戦術'
+      { id: 'all', label: 'すべて' },
+      { id: 'video', label: '動画・動作分析' },
+      { id: 'record', label: '記録・計測' },
+      { id: 'game', label: '試合・ゲーム運営' },
+      { id: 'tactics', label: '作戦・戦術' }
     ];
 
+    /**
+     * アプリ一覧データ（一か所で独立管理）
+     */
     const APPS_DATA = [
       {
-        id: 'motion-comparison',
-        title: '動作比較',
+        id: 'side-by-side',
+        name: '動作比較',
+        category: 'video',
         description: '2つの動画を並べて動きを比較',
-        category: '動画・動作分析',
-        url: '#',
+        url: 'https://senseidea.github.io/motion-comparison/',
         imageUrl: '',
-        icon: `<svg class="w-14 h-14 text-[#0f2544]" viewBox="0 0 64 64" fill="none">
-          <rect x="6" y="18" width="24" height="28" rx="6" fill="#0f2544"/>
-          <path d="M16 27l8 5-8 5V27z" fill="white"/>
-          <rect x="34" y="18" width="24" height="28" rx="6" fill="#1d8cf8"/>
-          <path d="M44 27l8 5-8 5V27z" fill="white"/>
-        </svg>`
+        iconType: 'compare',
+        openInNewTab: false
       },
       {
         id: 'delay-camera',
-        title: '遅延カメラ',
+        name: '遅延カメラ',
+        category: 'video',
         description: '数秒遅れで自分のフォームを確認',
-        category: '動画・動作分析',
-        url: '#',
-        imageUrl: '',
-        icon: `<svg class="w-14 h-14 text-[#0f2544]" viewBox="0 0 64 64" fill="none">
-          <path d="M22 18l3-5h14l3 5h8a6 6 0 016 6v22a6 6 0 01-6 6H14a6 6 0 01-6-6V24a6 6 0 016-6h8z" fill="#0f2544"/>
-          <circle cx="32" cy="35" r="10" fill="white"/>
-          <circle cx="32" cy="35" r="5" fill="#1d8cf8"/>
-        </svg>`
+        url: 'https://example.com/delay-camera', // ← 実際のURLに差し替え
+        imageUrl: '', // ← 画像を使う場合は "images/delay-camera.png" のように指定
+        iconType: 'camera',
+        openInNewTab: true
       },
       {
         id: 'scoreboard',
-        title: '得点ボード',
+        name: '得点ボード',
+        category: 'game',
         description: '球技の得点とタイマーを大型表示',
-        category: '試合・ゲーム運営',
-        url: '#',
+        url: 'https://example.com/scoreboard',
         imageUrl: '',
-        icon: `<svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
-          <rect x="6" y="16" width="52" height="32" rx="8" fill="#0f2544"/>
-          <rect x="13" y="23" width="16" height="18" rx="4" fill="white"/>
-          <rect x="35" y="23" width="16" height="18" rx="4" fill="#1d8cf8"/>
-        </svg>`
+        iconType: 'scoreboard',
+        openInNewTab: true
       },
       {
-        id: 'tournament',
-        title: 'リーグ・トーナメント表',
+        id: 'league-table',
+        name: 'リーグ・トーナメント表',
+        category: 'game',
         description: '班ごとの総当たり戦・勝ち抜き戦を管理',
-        category: '試合・ゲーム運営',
-        url: '#',
+        url: 'https://example.com/league-table',
         imageUrl: '',
-        icon: `<svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
-          <path d="M20 14h24v12a12 12 0 11-24 0V14z" fill="#1d8cf8"/>
-          <path d="M20 18h-6a4 4 0 00-4 4v2a8 8 0 008 8h2V18zM44 18h6a4 4 0 014 4v2a8 8 0 01-8 8h-2V18z" fill="#0f2544"/>
-          <rect x="28" y="38" width="8" height="8" fill="#0f2544"/>
-          <rect x="19" y="46" width="26" height="6" rx="3" fill="#0f2544"/>
-        </svg>`
+        iconType: 'trophy',
+        openInNewTab: true
       },
       {
-        id: 'run-1000-1500',
-        title: '長距離走ログ（1000・1500m）',
+        id: 'distance-log-1000-1500',
+        name: '長距離走ログ（1000・1500m）',
+        category: 'record',
         description: '1000m・1500mのタイムとラップを記録',
-        category: '記録・計測',
-        url: '#',
+        url: 'https://example.com/distance-log-1000-1500',
         imageUrl: '',
-        icon: `<svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
-          <rect x="12" y="34" width="10" height="18" rx="3" fill="#93c5fd"/>
-          <rect x="27" y="26" width="10" height="26" rx="3" fill="#1d8cf8"/>
-          <rect x="42" y="18" width="10" height="34" rx="3" fill="#0f2544"/>
-          <path d="M14 28l16-10 18-6" stroke="#0f2544" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>`
+        iconType: 'runner',
+        openInNewTab: true
       },
       {
-        id: 'run-10min',
-        title: '長距離走ログ（10分間走）',
+        id: 'distance-log-10min',
+        name: '長距離走ログ（10分間走）',
+        category: 'record',
         description: '10分間走の走行距離とペースを記録',
-        category: '記録・計測',
-        url: '#',
+        url: 'https://example.com/distance-log-10min',
         imageUrl: '',
-        icon: `<svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
-          <rect x="12" y="34" width="10" height="18" rx="3" fill="#93c5fd"/>
-          <rect x="27" y="26" width="10" height="26" rx="3" fill="#1d8cf8"/>
-          <rect x="42" y="18" width="10" height="34" rx="3" fill="#0f2544"/>
-          <path d="M14 28l16-10 18-6" stroke="#0f2544" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>`
+        iconType: 'runner',
+        openInNewTab: true
       },
       {
-        id: 'run-pace',
-        title: '長距離走ログ（ペース走）',
+        id: 'distance-log-pace',
+        name: '長距離走ログ（ペース走）',
+        category: 'record',
         description: 'ペース走のラップタイムと目標を管理',
-        category: '記録・計測',
-        url: '#',
+        url: 'https://example.com/distance-log-pace',
         imageUrl: '',
-        icon: `<svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
-          <rect x="12" y="34" width="10" height="18" rx="3" fill="#93c5fd"/>
-          <rect x="27" y="26" width="10" height="26" rx="3" fill="#1d8cf8"/>
-          <rect x="42" y="18" width="10" height="34" rx="3" fill="#0f2544"/>
-          <path d="M14 28l16-10 18-6" stroke="#0f2544" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>`
+        iconType: 'runner',
+        openInNewTab: true
       },
       {
         id: 'soccer-board',
-        title: 'サッカーボード',
+        name: 'サッカーボード',
+        category: 'tactics',
         description: 'サッカーのフォーメーションや作戦を共有',
-        category: '作戦・戦術',
-        url: '#',
+        url: 'https://example.com/soccer-board',
         imageUrl: '',
-        icon: `<svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
-          <rect x="8" y="14" width="48" height="36" rx="6" fill="white" stroke="#0f2544" stroke-width="4"/>
-          <circle cx="22" cy="38" r="4" fill="#1d8cf8"/>
-          <circle cx="42" cy="26" r="4" fill="#0f2544"/>
-          <path d="M25 36l14-8" stroke="#1d8cf8" stroke-width="3.5" stroke-linecap="round"/>
-        </svg>`
+        iconType: 'board',
+        openInNewTab: true
       },
       {
         id: 'handball-board',
-        title: 'ハンドボールボード',
+        name: 'ハンドボールボード',
+        category: 'tactics',
         description: 'ハンドボールの動きや戦術を確認',
-        category: '作戦・戦術',
-        url: '#',
+        url: 'https://example.com/handball-board',
         imageUrl: '',
-        icon: `<svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
-          <rect x="8" y="14" width="48" height="36" rx="6" fill="white" stroke="#0f2544" stroke-width="4"/>
-          <circle cx="22" cy="38" r="4" fill="#1d8cf8"/>
-          <circle cx="42" cy="26" r="4" fill="#0f2544"/>
-          <path d="M25 36l14-8" stroke="#1d8cf8" stroke-width="3.5" stroke-linecap="round"/>
-        </svg>`
+        iconType: 'board',
+        openInNewTab: true
       },
       {
         id: 'basketball-board',
-        title: 'バスケットボールボード',
+        name: 'バスケットボールボード',
+        category: 'tactics',
         description: 'バスケットボールの作戦や連携を共有',
-        category: '作戦・戦術',
-        url: '#',
+        url: 'https://example.com/basketball-board',
         imageUrl: 'images/basketball-tactical-board.png',
-        icon: `<svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
-          <rect x="8" y="14" width="48" height="36" rx="6" fill="white" stroke="#0f2544" stroke-width="4"/>
-          <circle cx="22" cy="38" r="4" fill="#1d8cf8"/>
-          <circle cx="42" cy="26" r="4" fill="#0f2544"/>
-          <path d="M25 36l14-8" stroke="#1d8cf8" stroke-width="3.5" stroke-linecap="round"/>
-        </svg>`
+        iconType: 'board',
+        openInNewTab: true
       },
       {
         id: 'volleyball-board',
-        title: 'バレーボールボード',
+        name: 'バレーボールボード',
+        category: 'tactics',
         description: 'バレーボールのローテーションや作戦を確認',
-        category: '作戦・戦術',
-        url: '#',
+        url: 'https://example.com/volleyball-board',
         imageUrl: '',
-        icon: `<svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
-          <rect x="8" y="14" width="48" height="36" rx="6" fill="white" stroke="#0f2544" stroke-width="4"/>
-          <circle cx="22" cy="38" r="4" fill="#1d8cf8"/>
-          <circle cx="42" cy="26" r="4" fill="#0f2544"/>
-          <path d="M25 36l14-8" stroke="#1d8cf8" stroke-width="3.5" stroke-linecap="round"/>
-        </svg>`
+        iconType: 'board',
+        openInNewTab: true
       }
     ];
 
-    let activeCategory = 'すべて';
-    let searchQuery = '';
+    /**
+     * 仮イラスト用SVGジェネレーター
+     * imageUrl が未設定の場合に、統一感のある爽やかなSVGビジュアルを表示します。
+     */
+    function getPlaceholderIllustration(iconType) {
+      const icons = {
+        camera: `
+          <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="18" width="48" height="32" rx="8" fill="#102F5E"/>
+            <circle cx="32" cy="34" r="10" fill="#FFFFFF"/>
+            <circle cx="32" cy="34" r="6" fill="#3999E8"/>
+            <rect x="22" y="12" width="12" height="6" rx="3" fill="#3999E8"/>
+            <circle cx="48" cy="25" r="2.5" fill="#EAF3FC"/>
+          </svg>`,
+        compare: `
+          <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="16" width="22" height="32" rx="5" fill="#102F5E"/>
+            <rect x="34" y="16" width="22" height="32" rx="5" fill="#3999E8"/>
+            <path d="M16 28l7 4-7 4v-8z" fill="#FFFFFF"/>
+            <path d="M42 28l7 4-7 4v-8z" fill="#FFFFFF"/>
+          </svg>`,
+        timer: `
+          <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none">
+            <rect x="26" y="8" width="12" height="5" rx="2.5" fill="#102F5E"/>
+            <circle cx="32" cy="35" r="20" fill="#102F5E"/>
+            <circle cx="32" cy="35" r="15" fill="#FFFFFF"/>
+            <path d="M32 35V24" stroke="#3999E8" stroke-width="4" stroke-linecap="round"/>
+            <path d="M32 35l8 5" stroke="#102F5E" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>`,
+        runner: `
+          <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none">
+            <rect x="10" y="38" width="10" height="14" rx="4" fill="#3999E8" opacity="0.5"/>
+            <rect x="27" y="28" width="10" height="24" rx="4" fill="#3999E8"/>
+            <rect x="44" y="16" width="10" height="36" rx="4" fill="#102F5E"/>
+            <path d="M12 28l16-10 16-6" stroke="#102F5E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+        scoreboard: `
+          <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none">
+            <rect x="6" y="16" width="52" height="32" rx="7" fill="#102F5E"/>
+            <rect x="12" y="22" width="17" height="20" rx="4" fill="#FFFFFF"/>
+            <rect x="35" y="22" width="17" height="20" rx="4" fill="#3999E8"/>
+            <rect x="17" y="27" width="7" height="10" rx="2" fill="#102F5E"/>
+            <rect x="40" y="27" width="7" height="10" rx="2" fill="#FFFFFF"/>
+          </svg>`,
+        trophy: `
+          <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none">
+            <path d="M18 14h28v14c0 7.732-6.268 14-14 14s-14-6.268-14-14V14z" fill="#3999E8"/>
+            <path d="M18 18h-6v4c0 4.418 3.582 8 8 8" stroke="#102F5E" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M46 18h6v4c0 4.418-3.582 8-8 8" stroke="#102F5E" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="28" y="42" width="8" height="8" fill="#102F5E"/>
+            <rect x="20" y="48" width="24" height="6" rx="3" fill="#102F5E"/>
+          </svg>`,
+        board: `
+          <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="12" width="48" height="40" rx="7" fill="#102F5E"/>
+            <rect x="13" y="17" width="38" height="30" rx="4" fill="#FFFFFF"/>
+            <line x1="32" y1="17" x2="32" y2="47" stroke="#EAF3FC" stroke-width="2.5"/>
+            <circle cx="22" cy="36" r="4" fill="#3999E8"/>
+            <circle cx="42" cy="26" r="4" fill="#102F5E"/>
+            <path d="M25 33l13-5" stroke="#3999E8" stroke-width="2.5" stroke-dasharray="3 3" stroke-linecap="round"/>
+          </svg>`,
+        teams: `
+          <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none">
+            <circle cx="23" cy="24" r="8" fill="#102F5E"/>
+            <path d="M11 46c0-6.627 5.373-12 12-12s12 5.373 12 12v2H11v-2z" fill="#102F5E"/>
+            <circle cx="43" cy="26" r="7" fill="#3999E8"/>
+            <path d="M33 48c0-5.523 4.477-10 10-10s10 4.477 10 10v0H33z" fill="#3999E8"/>
+          </svg>`
+      };
+      return icons[iconType] || icons.board;
+    }
 
-    const categoryTabsEl = document.getElementById('categoryTabs');
-    const resultCountEl = document.getElementById('resultCount');
-    const appGridEl = document.getElementById('appGrid');
-    const emptyStateEl = document.getElementById('emptyState');
-    const searchInputEl = document.getElementById('searchInput');
+    // 状態管理
+    let currentCategory = 'all';
+    let currentQuery = '';
 
-    function renderCategoryTabs() {
-      categoryTabsEl.innerHTML = CATEGORIES.map(cat => {
-        const isActive = cat === activeCategory;
-        return `
-          <button
-            type="button"
-            data-category="${cat}"
-            class="px-4 py-2 rounded-full text-sm font-bold transition-all cursor-pointer ${
-              isActive
-                ? 'bg-[#0f2544] text-white shadow-md'
-                : 'bg-white text-slate-600 border border-slate-200 hover:border-blue-400 hover:text-[#0f2544]'
-            }"
-          >
-            ${cat}
-          </button>
-        `;
-      }).join('');
+    // DOM要素の取得
+    const categoryNav = document.getElementById('category-nav');
+    const appGrid = document.getElementById('app-grid');
+    const emptyState = document.getElementById('empty-state');
+    const appCount = document.getElementById('app-count');
+    const searchInput = document.getElementById('search-input');
+    const searchClear = document.getElementById('search-clear');
+    const resetFiltersBtn = document.getElementById('reset-filters-btn');
+    const logoReset = document.getElementById('logo-reset');
+    const toast = document.getElementById('toast');
+    const toastMessage = document.getElementById('toast-message');
+    let toastTimer = null;
 
-      categoryTabsEl.querySelectorAll('button').forEach(btn => {
+    // トースト通知を表示
+    function showToast(msg) {
+      toastMessage.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('toast-show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('toast-show');
+      }, 2400);
+    }
+
+    // カテゴリーIDから表示名を取得
+    function getCategoryLabel(catId) {
+      const cat = CATEGORIES.find(c => c.id === catId);
+      return cat ? cat.label : '';
+    }
+
+    // カテゴリーメニューを描画
+    function renderCategories() {
+      categoryNav.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const isActive = currentCategory === cat.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = cat.label;
+        btn.className = isActive
+          ? 'shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-brand-navy text-white shadow-sm transition-all'
+          : 'shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white text-brand-navy/75 border border-brand-navy/10 hover:border-brand-blue hover:text-brand-blue transition-all';
+        
         btn.addEventListener('click', () => {
-          activeCategory = btn.dataset.category;
-          renderCategoryTabs();
+          currentCategory = cat.id;
+          renderCategories();
           renderApps();
         });
+        categoryNav.appendChild(btn);
       });
     }
 
+    // アプリ一覧グリッドを描画
     function renderApps() {
+      const query = currentQuery.trim().toLowerCase();
+      
+      // フィルタリング処理
       const filtered = APPS_DATA.filter(app => {
-        const matchCategory = activeCategory === 'すべて' || app.category === activeCategory;
-        const q = searchQuery.trim().toLowerCase();
-        const matchSearch = !q ||
-          app.title.toLowerCase().includes(q) ||
-          app.description.toLowerCase().includes(q) ||
-          app.category.toLowerCase().includes(q);
-        return matchCategory && matchSearch;
+        const matchesCat = currentCategory === 'all' || app.category === currentCategory;
+        const matchesQuery = !query ||
+          app.name.toLowerCase().includes(query) ||
+          (app.description && app.description.toLowerCase().includes(query)) ||
+          getCategoryLabel(app.category).toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
       });
 
-      resultCountEl.textContent = `${filtered.length} 件`;
+      appCount.textContent = `${filtered.length} 件`;
+      appGrid.innerHTML = '';
 
       if (filtered.length === 0) {
-        appGridEl.innerHTML = '';
-        emptyStateEl.classList.remove('hidden');
+        appGrid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
         return;
       }
 
-      emptyStateEl.classList.add('hidden');
-      appGridEl.innerHTML = filtered.map(app => `
-        <a
-          href="${app.url}"
-          class="app-card group bg-white rounded-2xl border-2 border-slate-200/90 shadow-sm overflow-hidden flex flex-col cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:border-blue-500 hover:shadow-[0_14px_28px_-6px_rgba(29,140,248,0.28)] active:scale-[0.98] active:border-blue-600 active:shadow-md focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/30 focus-visible:border-blue-500"
-        >
-          <div class="relative aspect-square w-full bg-[#eef4fb] overflow-hidden flex items-center justify-center">
-            ${
-              app.imageUrl
-                ? `<img src="${app.imageUrl}" alt="${app.title}" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">`
-                : `<div class="transition-transform duration-300 group-hover:scale-110">${app.icon}</div>`
-            }
-            <span class="absolute left-2.5 bottom-2.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm text-[11px] font-bold text-[#0f2544] shadow-sm border border-slate-200/60">
-              ${app.category}
+      emptyState.classList.add('hidden');
+      emptyState.classList.remove('flex');
+      appGrid.classList.remove('hidden');
+
+      filtered.forEach(app => {
+        const card = document.createElement('a');
+        card.href = app.url;
+        if (app.openInNewTab) {
+          card.target = '_blank';
+          card.rel = 'noopener noreferrer';
+        }
+        
+        // カード全体がボタン・下部の「開く」行を削除してコンパクト化
+        // ホバー＆タップ時の枠線と影の変化を強化
+        card.className = 'app-card group flex flex-col bg-white rounded-3xl border-2 border-brand-navy/10 shadow-card hover:-translate-y-1 hover:shadow-card-hover hover:border-brand-blue active:border-brand-blue active:shadow-md overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/30 focus-visible:border-brand-blue';
+
+        // 仮URLの場合は遷移を案内するトーストを表示（実運用では自動で遷移します）
+        if (app.url.includes('example.com')) {
+          card.addEventListener('click', (e) => {
+            e.preventDefault();
+            showToast(`「${app.name}」のURLをAPPS_DATAに設定してください`);
+          });
+        }
+
+        // イラスト領域（imageUrlがあれば正方形にフィットさせて表示、なければ統一感のあるSVG）
+        const illustrationHtml = app.imageUrl
+          ? `<img src="${app.imageUrl}" alt="${app.name}" class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+             <div class="hidden w-full h-full items-center justify-center">${getPlaceholderIllustration(app.iconType)}</div>`
+          : `<div class="w-full h-full flex items-center justify-center transition-transform duration-200 group-hover:scale-105">${getPlaceholderIllustration(app.iconType)}</div>`;
+
+        card.innerHTML = `
+          <!-- イラスト表示エリア (正方形 1:1 で統一) -->
+          <div class="relative w-full aspect-square bg-brand-light/70 flex items-center justify-center overflow-hidden border-b border-brand-navy/5">
+            ${illustrationHtml}
+            <span class="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[11px] font-semibold text-brand-navy shadow-sm">
+              ${getCategoryLabel(app.category)}
             </span>
           </div>
+
+          <!-- 情報エリア（下部の「開く」行を省いてスッキリコンパクトに） -->
           <div class="p-3.5 sm:p-4 flex flex-col gap-1">
-            <h2 class="text-sm sm:text-base font-bold text-[#0f2544] leading-snug group-hover:text-blue-600 transition-colors">
-              ${app.title}
+            <h2 class="text-sm sm:text-base font-bold text-brand-navy leading-snug group-hover:text-brand-blue transition-colors">
+              ${app.name}
             </h2>
-            <p class="text-xs text-slate-500 leading-relaxed line-clamp-2">
-              ${app.description}
+            <p class="text-xs text-brand-navy/60 leading-relaxed line-clamp-2">
+              ${app.description || ''}
             </p>
           </div>
-        </a>
-      `).join('');
+        `;
+
+        appGrid.appendChild(card);
+      });
     }
 
-    searchInputEl.addEventListener('input', (e) => {
-      searchQuery = e.target.value;
+    // 検索入力イベント
+    searchInput.addEventListener('input', (e) => {
+      currentQuery = e.target.value;
+      searchClear.classList.toggle('hidden', currentQuery.length === 0);
       renderApps();
     });
 
-    renderCategoryTabs();
-    renderApps();
+    // 検索クリアボタン
+    searchClear.addEventListener('click', () => {
+      currentQuery = '';
+      searchInput.value = '';
+      searchClear.classList.add('hidden');
+      searchInput.focus();
+      renderApps();
+    });
+
+    // フィルター全リセット
+    function resetAll() {
+      currentCategory = 'all';
+      currentQuery = '';
+      searchInput.value = '';
+      searchClear.classList.add('hidden');
+      renderCategories();
+      renderApps();
+    }
+
+    resetFiltersBtn.addEventListener('click', resetAll);
+    logoReset.addEventListener('click', (e) => {
+      e.preventDefault();
+      resetAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // 初期描画
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCategories();
+      renderApps();
+    });
   </script>
 </body>
 </html>
