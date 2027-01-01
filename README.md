@@ -1,2 +1,2 @@
-# otamesi
-おためし
+# pe-toolbox
+保健体育ツール
