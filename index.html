@@ -47,26 +47,26 @@
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
-    }
-
-    /* カテゴリーの横スクロールバーを非表示にしてスッキリ見せる */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* カードの繊細なホバー＆タップフィードバック */
+    /* カードの繊細なホバー＆タップフィードバック（案1＋案2：立体ボタン風＋沈み込み） */
     .app-card {
       touch-action: manipulation;
-      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
-                  box-shadow 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
-                  border-color 0.18s ease;
+      box-shadow: 0 5px 0 rgba(16, 47, 94, 0.12), 0 8px 18px -6px rgba(16, 47, 94, 0.10);
+      transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  box-shadow 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  border-color 0.14s ease;
     }
-    .app-card:active {
-      transform: scale(0.975);
+    @media (hover: hover) {
+      .app-card:hover {
+        transform: translateY(-3px);
+        border-color: #3999E8;
+        box-shadow: 0 8px 0 rgba(57, 153, 232, 0.35), 0 16px 28px -8px rgba(57, 153, 232, 0.28);
+      }
+    }
+    .app-card:active,
+    .app-card.is-pressed {
+      transform: translateY(4px) scale(0.98);
+      border-color: #3999E8;
+      box-shadow: 0 1px 0 rgba(57, 153, 232, 0.45), 0 2px 6px rgba(57, 153, 232, 0.25);
     }
 
     /* ガラスモーフィズム風のコンパクトヘッダー */
@@ -223,7 +223,7 @@
         category: 'video',
         description: '2つの動画を並べて動きを比較',
         url: 'https://senseidea.github.io/motion-comparison/',
-        imageUrl: '',
+        imageUrl: 'images/motion-comparison.png',
         iconType: 'compare',
         openInNewTab: false
       },
@@ -263,7 +263,27 @@
         category: 'record',
         description: '1000m・1500mのタイムとラップを記録',
         url: 'https://example.com/distance-log-1000-1500',
-        imageUrl: '',
+        imageUrl: 'images/run-log.png',
+        iconType: 'runner',
+        openInNewTab: true
+      },
+      {
+        id: 'distance-log-10min',
+        name: '長距離走ログ（10分間走）',
+        category: 'record',
+        description: '10分間走の走行距離とペースを記録',
+        url: 'https://example.com/distance-log-10min',
+        imageUrl: 'images/run-log-10-minutes.png',
+        iconType: 'runner',
+        openInNewTab: true
+      },
+      {
+        id: 'distance-log-pace',
+        name: '長距離走ログ（ペース走）',
+        category: 'record',
+        description: 'ペース走のラップタイムと目標を管理',
+        url: 'https://example.com/distance-log-pace',
+        imageUrl: 'images/pace-run.png',
         iconType: 'runner',
         openInNewTab: true
       },
@@ -494,16 +514,32 @@
         }
         
         // カード全体がボタン・下部の「開く」行を削除してコンパクト化
-        // ホバー＆タップ時の枠線と影の変化を強化
-        card.className = 'app-card group flex flex-col bg-white rounded-3xl border-2 border-brand-navy/10 shadow-card hover:-translate-y-1 hover:shadow-card-hover hover:border-brand-blue active:border-brand-blue active:shadow-md overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/30 focus-visible:border-brand-blue';
+        // 案1＋案2：平常時から立体ボタン風の下影を持ち、押した瞬間に沈み込む
+        card.className = 'app-card group flex flex-col bg-white rounded-3xl border-2 border-brand-navy/15 overflow-hidden cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-blue/30 focus-visible:border-brand-blue';
 
-        // 仮URLの場合は遷移を案内するトーストを表示（実運用では自動で遷移します）
-        if (app.url.includes('example.com')) {
-          card.addEventListener('click', (e) => {
+        // タップ時の「沈み込み＋一瞬のタメ」でiPadでも確実に押した手応えを残す
+        card.addEventListener('click', (e) => {
+          // 仮URLの場合はトーストを表示して遷移を止める
+          if (app.url.includes('example.com')) {
             e.preventDefault();
+            card.classList.add('is-pressed');
+            setTimeout(() => card.classList.remove('is-pressed'), 160);
             showToast(`「${app.name}」のURLをAPPS_DATAに設定してください`);
-          });
-        }
+            return;
+          }
+
+          // 実URLの場合も、0.14秒だけ沈み込みを見せてから開く
+          e.preventDefault();
+          card.classList.add('is-pressed');
+          setTimeout(() => {
+            if (app.openInNewTab) {
+              window.open(app.url, '_blank', 'noopener,noreferrer');
+            } else {
+              window.location.href = app.url;
+            }
+            card.classList.remove('is-pressed');
+          }, 140);
+        });
 
         // イラスト領域（imageUrlがあれば正方形にフィットさせて表示、なければ統一感のあるSVG）
         const illustrationHtml = app.imageUrl
